@@ -1,10 +1,577 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>過去的世界未來都看在眼裡</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --lavender: #e8e4f3;
+            --lavender-mid: #c9bfe8;
+            --lavender-deep: #8b7cc8;
+            --mint: #ddf0eb;
+            --mint-mid: #a8d9ce;
+            --pink: #f5e0e8;
+            --pink-mid: #e8b5c8;
+            --cream: #faf8f4;
+            --text: #3d3540;
+            --text-muted: #8a7e90;
+            --white: #ffffff;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            color: var(--text);
+            background: var(--cream);
+            font-weight: 300;
+            line-height: 1.8;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(250,248,244,0.92);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(200,190,215,0.3);
+            padding: 0 2rem;
+            display: flex; align-items: center; justify-content: space-between;
+            height: 56px;
+        }
+        .nav-logo {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.3rem; font-weight: 400;
+            color: var(--lavender-deep);
+            letter-spacing: 0.05em;
+        }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--lavender-deep); }
+
+        /* HERO */
+        .hero {
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            text-align: center;
+            padding: 80px 2rem 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; inset: 0; z-index: 0;
+            background:
+                    radial-gradient(ellipse 60% 50% at 20% 30%, rgba(232,228,243,0.7) 0%, transparent 70%),
+                    radial-gradient(ellipse 50% 60% at 80% 70%, rgba(221,240,235,0.6) 0%, transparent 70%),
+                    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(245,224,232,0.4) 0%, transparent 70%),
+                    var(--cream);
+        }
+        .hero-content { position: relative; z-index: 1; max-width: 640px; }
+        .hero-tag {
+            display: inline-block;
+            font-size: 0.75rem; letter-spacing: 0.2em;
+            color: var(--lavender-deep);
+            border: 1px solid var(--lavender-mid);
+            border-radius: 100px;
+            padding: 0.3rem 1rem;
+            margin-bottom: 2rem;
+        }
+        .hero h1 {
+            font-family: 'Noto Serif TC', serif;
+            font-size: clamp(2.4rem, 6vw, 3.6rem);
+            font-weight: 400;
+            line-height: 1.3;
+            color: var(--text);
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.02em;
+        }
+        .hero h1 em {
+            font-style: normal;
+            color: var(--lavender-deep);
+        }
+        .hero p {
+            font-size: 1rem;
+            color: var(--text-muted);
+            max-width: 420px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.9;
+        }
+        .hero-btn {
+            display: inline-block;
+            padding: 0.75rem 2rem;
+            background: var(--lavender-deep);
+            color: white;
+            text-decoration: none;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .hero-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+        /* SECTIONS */
+        section { padding: 100px 2rem; }
+        .section-inner { max-width: 960px; margin: 0 auto; }
+        .section-label {
+            font-size: 0.72rem;
+            letter-spacing: 0.25em;
+            color: var(--lavender-deep);
+            text-transform: uppercase;
+            margin-bottom: 0.6rem;
+        }
+        .section-title {
+            font-family: 'Noto Serif TC', serif;
+            font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+            font-weight: 400;
+            margin-bottom: 0.8rem;
+            line-height: 1.4;
+        }
+        .section-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            max-width: 480px;
+            line-height: 1.9;
+        }
+
+        /* ABOUT - timeline */
+        .about-bg { background: var(--white); }
+        .timeline {
+            margin-top: 3.5rem;
+            position: relative;
+            padding-left: 2rem;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute; left: 0; top: 0; bottom: 0;
+            width: 1px;
+            background: linear-gradient(to bottom, var(--lavender-mid), var(--mint-mid), var(--pink-mid));
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 3rem;
+            padding-left: 1.5rem;
+        }
+        .timeline-dot {
+            position: absolute; left: -2.4rem; top: 0.4rem;
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: var(--lavender-deep);
+            border: 2px solid var(--white);
+            box-shadow: 0 0 0 2px var(--lavender-mid);
+        }
+        .timeline-period {
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            color: var(--lavender-deep);
+            margin-bottom: 0.3rem;
+        }
+        .timeline-heading {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.1rem;
+            font-weight: 400;
+            margin-bottom: 0.5rem;
+        }
+        .timeline-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.9;
+            max-width: 480px;
+        }
+
+        /* BAKING */
+        .baking-bg { background: var(--lavender); }
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.2rem;
+            margin-top: 3rem;
+        }
+        .photo-card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(200,190,215,0.25);
+            transition: transform 0.25s;
+        }
+        .photo-card:hover { transform: translateY(-3px); }
+        .photo-placeholder {
+            width: 100%; aspect-ratio: 4/3;
+            background: linear-gradient(135deg, var(--lavender) 0%, var(--mint) 100%);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem;
+            color: rgba(139,124,200,0.4);
+        }
+        .photo-info { padding: 0.9rem 1rem 1rem; }
+        .photo-name {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 0.95rem;
+            font-weight: 400;
+            margin-bottom: 0.3rem;
+        }
+        .photo-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        /* ART */
+        .art-bg { background: var(--mint); }
+        .art-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.2rem;
+            margin-top: 3rem;
+        }
+        .art-card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(168,217,206,0.35);
+            transition: transform 0.25s;
+        }
+        .art-card:hover { transform: translateY(-3px); }
+        .art-placeholder {
+            width: 100%; aspect-ratio: 1/1;
+            background: linear-gradient(135deg, var(--mint) 0%, var(--lavender) 100%);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem;
+            color: rgba(139,124,200,0.35);
+        }
+        .art-info { padding: 0.9rem 1rem 1rem; }
+        .art-name {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 0.95rem; font-weight: 400;
+            margin-bottom: 0.3rem;
+        }
+        .art-medium {
+            font-size: 0.78rem;
+            color: var(--lavender-deep);
+            letter-spacing: 0.05em;
+        }
+
+        /* LIFE */
+        .life-bg { background: var(--pink); }
+        .life-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        .life-column { }
+        .life-column-title {
+            display: flex; align-items: center; gap: 0.7rem;
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1rem; font-weight: 400;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid rgba(200,160,180,0.3);
+        }
+        .life-dot-past { width: 8px; height: 8px; border-radius: 50%; background: var(--pink-mid); flex-shrink: 0; }
+        .life-dot-now { width: 8px; height: 8px; border-radius: 50%; background: var(--mint-mid); flex-shrink: 0; }
+        .life-photos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+        .life-photo {
+            aspect-ratio: 1/1;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--pink) 0%, var(--lavender) 100%);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem;
+            color: rgba(180,140,160,0.45);
+            overflow: hidden;
+        }
+        .life-photo img {
+            width: 100%; height: 100%; object-fit: cover;
+            border-radius: 10px;
+        }
+        .life-photo-now {
+            background: linear-gradient(135deg, var(--mint) 0%, var(--lavender) 100%);
+            color: rgba(130,180,160,0.45);
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--text);
+            color: rgba(255,255,255,0.6);
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+        footer .footer-title {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 0.5rem;
+        }
+        footer p { font-size: 0.82rem; line-height: 1.9; }
+
+        @media (max-width: 640px) {
+            .photo-grid, .art-grid { grid-template-columns: repeat(2, 1fr); }
+            .life-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+        }
+    </style>
 </head>
 <body>
+
+<!-- NAV -->
+<nav>
+    <span class="nav-logo">從過去到未來</span>
+    <ul class="nav-links">
+        <li><a href="#about">關於我</a></li>
+        <li><a href="#baking">五專那些年</a></li>
+        <li><a href="#art">近年的改變</a></li>
+        <li><a href="#life">生活紀錄</a></li>
+    </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+        <span class="hero-tag">餐旅 × 數媒 × 創作</span>
+        <h1>我曾在廚房創作，<br/>現在在<em>畫布上</em>料理</h1>
+        <p>從五專餐旅到數位媒體，換了媒材，創作的心從未改變。這裡收藏了我用雙手做過的一切。</p>
+        <a href="#about" class="hero-btn">認識我的故事</a>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about-bg" id="about">
+    <div class="section-inner">
+        <p class="section-label">About</p>
+        <h2 class="section-title">關於我</h2>
+        <p class="section-desc">從廚房走到畫室，跨了科系，卻帶著同一份對創作的熱愛。</p>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <p class="timeline-period">中小學時期</p>
+                <h3 class="timeline-heading">小時候的夢想成為漫畫家</h3>
+                <p class="timeline-text">從小，家人就知道我對於藝術畫圖的熱誠，就常帶我參加好玩的手作興趣課，在閒暇之餘也會創作出自己的漫畫畫作</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot" style="background: var(--mint-mid); box-shadow: 0 0 0 2px var(--mint);"></div>
+                <p class="timeline-period" style="color: #5aab96;">五專的那些年</p>
+                <h3 class="timeline-heading">烘焙餐飲的技術活</h3>
+                <p class="timeline-text">會考失利，沒考到想去的多媒，就讀五專的餐旅科，第一次拿刀、第一次調製飲料、第一次揉捏麵團，當時的回憶歷歷在目
+                ，是好奇、是害怕、是擔心，為了克服心理恐懼，很努力的練習，就為了拿到好成績</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot" style="background: var(--pink-mid); box-shadow: 0 0 0 2px var(--pink);"></div>
+                <p class="timeline-period" style="color: #c4789a;">一年的實習生</p>
+                <h3 class="timeline-heading">當著大家面前講話</h3>
+                <p class="timeline-text">當時的我非常不自信、膽小講、話小聲，但這是職場不是學校，只能努力地得到認可、客人的讚賞、小朋友的喜歡，
+                最終以主管給的超高評價獲得那界實習第一</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot" style="background: #a0b8e8; box-shadow: 0 0 0 2px #dce8f5;"></div>
+                <p class="timeline-period" style="color: #6080c0;">現在NOW</p>
+                <h3 class="timeline-heading">轉換跑道</h3>
+                <p class="timeline-text">本身就對畫圖故事創作上面有非常高的興趣，在五專畢業後，以轉學生的方式降轉到這裡讀書，當時是這麼想的
+                ，如果能在正式工作前彌補當時沒讀到數媒/多媒的遺憾，那我也算很幸福了吧</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- BAKING -->
+<section class="baking-bg" id="baking">
+    <div class="section-inner">
+        <p class="section-label">Baking</p>
+        <h2 class="section-title">五專那些年</h2>
+        <p class="section-desc">那些從廚房端出來的，每一個都是用心之作。</p>
+
+        <div class="photo-grid">
+            <div class="photo-card">
+                <div class="photo-placeholder">
+                    <img src="img/eat1.jpg"  style="width:100%;height:100%;object-fit:cover"></div>
+                <div class="photo-info">
+                    <p class="photo-name">第一次穿上飲調服</p>
+                    <p class="photo-desc">那天起了大早，去當原住民活動的志工，第一次面對客人有些緊張</p>
+                </div>
+            </div>
+            <div class="photo-card">
+                <div class="photo-placeholder">
+                    <img src="img/eat2.jpg"  style="width:100%;height:100%;object-fit:cover"></div>
+                <div class="photo-info">
+                    <p class="photo-name">南投南開科技大學</p>
+                    <p class="photo-desc">去南開科技大學比糕點類比賽獲得銅獎，但其他選手的作品感覺上更勝略一籌
+                        ，真是大開眼界了!!!</p>
+                </div>
+            </div>
+            <div class="photo-card">
+                <div class="photo-placeholder">
+                    <img src="img/eat3.jpg"  style="width:100%;height:100%;object-fit:cover"></div>
+                <div class="photo-info">
+                    <p class="photo-name">奧林匹克比賽</p>
+                    <p class="photo-desc">這次的比賽更多厲害的選手在裡面，能在這高手雲集的地方得到銀牌自己也有點驚訝，
+                        這次的比賽學校還開辦記者會，當時真緊張可以得到這份榮譽</p>
+                </div>
+            </div>
+            <div class="photo-card">
+                <div class="photo-placeholder">
+                    <img src="img/eat4.jpg"  style="width:100%;height:100%;object-fit:cover"></div>
+                <div class="photo-info">
+                    <p class="photo-name">學校蛋糕比賽</p>
+                    <p class="photo-desc">這次在網路上看到這款蛋糕，就想在學校舉行的小比賽小試身手，成品意外的滿好看的耶
+                        ，但奶油太多就是有點甜哈哈哈</p>
+                </div>
+            </div>
+            <div class="photo-card">
+                <div class="photo-placeholder">
+                    <img src="img/eat5.jpg"  style="width:100%;height:100%;object-fit:cover"></div>
+                <div class="photo-info">
+                    <p class="photo-name">遠雄悅來大飯店</p>
+                    <p class="photo-desc">在實習的時候穿著的偶服，後面直接中暑，那個時候才知道川人偶裝還有很多規定要遵守呢</p>
+                </div>
+            </div>
+            <div class="photo-card">
+                <div class="photo-placeholder">
+                    <img src="img/eat6.jpg"  style="width:100%;height:100%;object-fit:cover"></div>
+                <div class="photo-info">
+                    <p class="photo-name">畢業專題</p>
+                    <p class="photo-desc">畢業專題製作一桌菜，還好隊友很強每道菜都很好吃喔，當時試做的時候竟然菜錢這麼貴阿，
+                        都很珍惜當時製作的食材~~~</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ART -->
+<section<section class="art-bg" id="art">
+    <div class="section-inner">
+        <p class="section-label">Illustration</p>
+        <h2 class="section-title">繪畫作品</h2>
+        <p class="section-desc">換了媒材，創作的心從未停歇。</p>
+
+        <div class="art-grid">
+
+            <div class="art-card">
+                <div class="art-placeholder">
+                    <img src="img/draw.jpg" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+                <div class="art-info">
+                    <p class="art-name">電繪的第一幅完整畫作</p>
+                    <p class="art-medium">2020.01.31</p>
+                </div>
+            </div>
+
+            <div class="art-card">
+                <div class="art-placeholder">
+                    <img src="img/draw1.jpg" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+                <div class="art-info">
+                    <p class="art-name">化學課邊聽課邊畫圖</p>
+                    <p class="art-medium">2021.10.27</p>
+                </div>
+            </div>
+
+            <div class="art-card">
+                <div class="art-placeholder">
+                    <img src="img/draw6.jpg" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+                <div class="art-info">
+                    <p class="art-name">自家OC雨棠全身圖</p>
+                    <p class="art-medium">2025.04.25</p>
+                </div>
+            </div>
+
+            <div class="art-card">
+                <div class="art-placeholder">
+                    <img src="img/draw3.webp" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+                <div class="art-info">
+                    <p class="art-name">當時太久沒畫紙上了練練手感</p>
+                    <p class="art-medium">2023.09.5</p>
+                </div>
+            </div>
+
+            <div class="art-card">
+                <div class="art-placeholder">
+                    <img src="img/draw4.jpg" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+                <div class="art-info">
+                    <p class="art-name">雨棠的第一次誕生</p>
+                    <p class="art-medium">2023.10.16</p>
+                </div>
+            </div>
+
+            <div class="art-card">
+                <div class="art-placeholder">
+                    <img src="img/draw5.jpeg" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+                <div class="art-info">
+                    <p class="art-name">第一接稿換一次飯錢</p>
+                    <p class="art-medium">2022.09.25</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- LIFE -->
+<section class="life-bg" id="life">
+    <div class="section-inner">
+        <p class="section-label">Life</p>
+        <h2 class="section-title">生活紀錄</h2>
+        <p class="section-desc">以前的我 vs 現在的我，都是真實的樣子。</p>
+
+        <div class="life-grid">
+            <div class="life-column">
+                <div class="life-column-title">
+                    <span class="life-dot-past"></span>
+                    以前・餐旅時期
+                </div>
+                <div class="life-photos">
+                    <div class="life-photo">
+                        <img src="img/eat7.jpg" height="4000" width="3000"/></div>
+                    <div class="life-photo">
+                        <img src="img/eat8.jpg" height="3000" width="4000"/></div>
+                    <div class="life-photo">
+                        <img src="img/eat9.jpg" height="667" width="375"/></div>
+                    <div class="life-photo">
+                        <img src="img/eat10.jpg" height="4080" width="3072"/></div>
+                </div>
+            </div>
+            <div class="life-column">
+                <div class="life-column-title">
+                    <span class="life-dot-now"></span>
+                    現在・數媒時期
+                </div>
+                <div class="life-photos">
+                    <div class="life-photo life-photo-now">
+                        <img src="img/draw7.png" height="2160" width="1646"/></div>
+                    <div class="life-photo life-photo-now">
+                        <img src="img/draw8.jpg" height="1608" width="1206"/></div>
+                    <div class="life-photo life-photo-now">
+                        <img src="img/draw9.webp" height="1920" width="1080"/></div>
+                    <div class="life-photo life-photo-now">
+                        <img src="img/draw10.png" height="1080" width="1920"/></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <p class="footer-title">從廚房到畫室</p>
+    <p>手做食物 · 手繪生活 · 手寫程式<br/>這個網站本身，也是作品之一。</p>
+</footer>
 
 </body>
 </html>
